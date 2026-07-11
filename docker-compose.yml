@@ -26,7 +26,7 @@ services:
     restart: unless-stopped
     env_file: .env
     depends_on:
-      db:
+      mt:
         condition: service_healthy
     volumes:
       - static_volume:/app/staticfiles

@@ -49,11 +49,11 @@ RUN chmod +x /app/entrypoint.sh
 
 USER django
 
-EXPOSE 8090
+EXPOSE 7081
 
 ENTRYPOINT ["/app/entrypoint.sh"]
 CMD ["gunicorn", "config.wsgi:application", \
-     "--bind", "0.0.0.0:8090", \
+     "--bind", "0.0.0.0:7081", \
      "--workers", "3", \
      "--timeout", "60", \
      "--max-requests", "1000", \

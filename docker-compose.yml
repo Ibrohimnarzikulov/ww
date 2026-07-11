@@ -22,7 +22,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: eduhub_web
+    container_name: eduhub_webtinch
     restart: unless-stopped
     env_file: .env
     depends_on:

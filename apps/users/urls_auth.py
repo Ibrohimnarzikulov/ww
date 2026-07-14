@@ -12,6 +12,7 @@ from .views import (
     AdminUserUpdateView,
     AdminStatsView,
     AdminBlockUserView,
+    AdminCreateUserView,
 )
 
 urlpatterns = [
@@ -20,6 +21,7 @@ urlpatterns = [
     path('profile/', ProfileView.as_view(), name='profile'),
     path('password/change/', ChangePasswordView.as_view(), name='change-password'),
     path('admin/stats/', AdminStatsView.as_view(), name='admin-stats'),
+    path('admin/users/create/', AdminCreateUserView.as_view(), name='admin-create-user'),
     path('admin/users/', AdminUserListView.as_view(), name='admin-users'),
     path('admin/users/<int:user_id>/update/', AdminUserUpdateView.as_view(), name='admin-update-user'),
     path('admin/users/<int:user_id>/block/', AdminBlockUserView.as_view(), name='admin-block-user'),

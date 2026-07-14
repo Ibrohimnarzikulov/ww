@@ -1,9 +1,7 @@
 services:
   web:
-    command: python manage.py runserver 0.0.0.0:7081
-    ports:
-      - "7081:7081"
+    command: python manage.py runserver 0.0.0.0:8000
     volumes:
       - .:/app
     environment:
-      - DEBUG=False
+      - DEBUG=True

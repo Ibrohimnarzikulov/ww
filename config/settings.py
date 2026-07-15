@@ -33,6 +33,9 @@ INSTALLED_APPS = [
     'apps.users',
     'apps.courses',
     'apps.payments',
+    'apps.chat',
+    'apps.exams',
+    'apps.school',
 ]
 
 MIDDLEWARE = [

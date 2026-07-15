@@ -404,3 +404,61 @@ class AdminRoleTests(TestCase):
         self.client.force_authenticate(self.student)
         response = self.client.get(reverse('admin-stats'))
         self.assertEqual(response.status_code, 403)
+
+class AdminCreateUserTests(TestCase):
+    """Admin yangi foydalanuvchi (o'qituvchi/admin) yaratadi."""
+
+    def setUp(self):
+        self.client = APIClient()
+        self.admin = User.objects.create_user(
+            username='admin', password='admin1234',
+            role=User.ROLE_ADMIN, is_staff=True,
+        )
+        self.student = User.objects.create_user(
+            username='student', password='student1234',
+            role=User.ROLE_STUDENT,
+        )
+
+    def test_admin_creates_teacher(self):
+        """Admin o'qituvchi yaratadi (default role=teacher)."""
+        self.client.force_authenticate(self.admin)
+        res = self.client.post(reverse('admin-create-user'), {
+            'username': 'Yangi_Ustoz', 'password': 'pass1234', 'full_name': 'Yangi Ustoz',
+        }, format='json')
+        self.assertEqual(res.status_code, 201)
+        self.assertEqual(res.data['user']['role'], 'teacher')
+        u = User.objects.get(username='yangi_ustoz')  # username kichik harfda
+        self.assertTrue(u.check_password('pass1234'))
+        self.assertEqual(u.role, 'teacher')
+
+    def test_admin_creates_admin_sets_staff(self):
+        """role=admin bo'lsa is_staff=True bo'ladi."""
+        self.client.force_authenticate(self.admin)
+        res = self.client.post(reverse('admin-create-user'), {
+            'username': 'yordamchi', 'password': 'pass1234', 'full_name': 'Yordamchi Admin', 'role': 'admin',
+        }, format='json')
+        self.assertEqual(res.status_code, 201)
+        u = User.objects.get(username='yordamchi')
+        self.assertEqual(u.role, 'admin')
+        self.assertTrue(u.is_staff)
+
+    def test_student_cannot_create_user(self):
+        """Oddiy user yarata olmaydi — 403."""
+        self.client.force_authenticate(self.student)
+        res = self.client.post(reverse('admin-create-user'), {
+            'username': 'x123', 'password': 'pass1234', 'full_name': 'X',
+        }, format='json')
+        self.assertEqual(res.status_code, 403)
+
+    def test_duplicate_username_rejected(self):
+        self.client.force_authenticate(self.admin)
+        res = self.client.post(reverse('admin-create-user'), {
+            'username': 'student', 'password': 'pass1234', 'full_name': 'Dup',
+        }, format='json')
+        self.assertEqual(res.status_code, 400)
+
+    def test_unauthenticated_cannot_create(self):
+        res = self.client.post(reverse('admin-create-user'), {
+            'username': 'x123', 'password': 'pass1234', 'full_name': 'X',
+        }, format='json')
+        self.assertEqual(res.status_code, 401)

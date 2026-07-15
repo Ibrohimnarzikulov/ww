@@ -12,6 +12,9 @@ urlpatterns = [
     path('api/', include('apps.users.urls_users')),
     path('api/courses/', include('apps.courses.urls')),
     path('api/payments/', include('apps.payments.urls')),
+    path('api/chat/', include('apps.chat.urls')),
+    path('api/school/', include('apps.school.urls')),
+    path('api/', include('apps.exams.urls')),  # /api/tests/, /api/scores/, /api/leaderboard/
 ]
 
 # Media files (dev only)

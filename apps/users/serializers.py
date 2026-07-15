@@ -99,6 +99,42 @@ class AdminUserSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
+class AdminCreateUserSerializer(serializers.ModelSerializer):
+    """Admin — yangi foydalanuvchi (o'qituvchi/admin/o'quvchi) yaratadi."""
+    password = serializers.CharField(write_only=True, min_length=4, validators=[validate_password])
+    role = serializers.ChoiceField(choices=User.ROLE_CHOICES, default=User.ROLE_TEACHER)
+
+    class Meta:
+        model = User
+        fields = ('username', 'password', 'full_name', 'role', 'track', 'grade')
+
+    def validate_username(self, value):
+        value = value.lower().strip()
+        if len(value) < 3:
+            raise serializers.ValidationError("Username kamida 3 ta belgi bo'lishi kerak")
+        if ' ' in value:
+            raise serializers.ValidationError("Username bo'sh joy qabul qilmaydi")
+        if User.objects.filter(username=value).exists():
+            raise serializers.ValidationError("Bu username band")
+        return value
+
+    def validate_full_name(self, value):
+        if not value or not value.strip():
+            raise serializers.ValidationError("Ism va familiyani kiriting")
+        return value.strip()
+
+    def create(self, validated_data):
+        password = validated_data.pop('password')
+        role = validated_data.get('role', User.ROLE_TEACHER)
+        user = User(**validated_data)
+        user.set_password(password)
+        # Admin rolidagi user Django admin panelga ham kira olsin
+        if role == User.ROLE_ADMIN:
+            user.is_staff = True
+        user.save()
+        return user
+
+
 class AdminUserUpdateSerializer(serializers.ModelSerializer):
     """Admin — user roli va/yoki planini o'zgartirish.
 

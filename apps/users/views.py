@@ -18,6 +18,7 @@ from .serializers import (
     ChangePasswordSerializer,
     AdminUserSerializer,
     AdminUserUpdateSerializer,
+    AdminCreateUserSerializer,
     get_tokens_for_user,
 )
 
@@ -110,6 +111,30 @@ class AdminUserListView(generics.ListAPIView):
         if not self.request.user.is_admin:
             return User.objects.none()
         return User.objects.all().order_by('-date_joined')
+
+
+class AdminCreateUserView(APIView):
+    """POST /api/auth/admin/users/create/ — admin yangi user (o'qituvchi) yaratadi.
+
+    Body: {"username", "password", "full_name", "role"?, "track"?, "grade"?}
+    role default = teacher.
+    """
+    permission_classes = [IsAdmin]
+
+    def post(self, request):
+        serializer = AdminCreateUserSerializer(data=request.data)
+        if not serializer.is_valid():
+            err = serializer.errors
+            first_field = next(iter(err))
+            return Response(
+                {'error': err[first_field][0] if err[first_field] else str(err)},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        user = serializer.save()
+        return Response({
+            'detail': 'Foydalanuvchi yaratildi',
+            'user': AdminUserSerializer(user).data,
+        }, status=status.HTTP_201_CREATED)
 
 
 class AdminBlockUserView(APIView):
